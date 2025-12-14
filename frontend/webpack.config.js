@@ -3,17 +3,30 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const path = require('path');
 
 module.exports = {
-    entry: './src/app.js',
+    entry: './src/app.ts',
     output: {
         filename: 'app.js',
         path: path.resolve(__dirname, 'dist'),
         clean: true,
     },
     mode: 'development',
-    devServer: {            
-            compress: true,
-            port: 8080,            
-        },
+    devtool: 'inline-source-map',
+    module: {
+        rules: [
+            {
+                test: /\.tsx?$/,
+                use: 'ts-loader',
+                exclude: /node_modules/,
+            },
+        ],
+    },
+    resolve: {
+        extensions: ['.tsx', '.ts', '.js'],
+    },
+    devServer: {
+        compress: true,
+        port: 8080,
+    },
     plugins: [
         new HtmlWebpackPlugin({
             template: './index.html'

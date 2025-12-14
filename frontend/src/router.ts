@@ -1,11 +1,21 @@
-import { Form } from "./components/form.js";
-import { Choice } from "./components/choice.js";
-import { Test } from "./components/test.js";
-import { Result } from "./components/result.js";
-import { Answers } from "./components/answers.js";
-import { Auth } from "./services/auth.js";
+import { Form } from "./components/form";
+import { Choice } from "./components/choice";
+import { Test } from "./components/test";
+import { Result } from "./components/result";
+import { Answers } from "./components/answers";
+import { Auth } from "./services/auth";
+import { RouteType } from "./types/route.type";
+import { UserInfoType } from "./types/user-info.type";
 
 export class Router {
+    readonly contentEl: HTMLElement | null;
+    readonly stylesEl: HTMLElement | null;
+    readonly titleEl: HTMLElement | null;
+    readonly profileEl: HTMLElement | null;
+    readonly profileUserEl: HTMLElement | null;
+
+    private routes: RouteType[];
+
     constructor() {
         this.contentEl = document.getElementById('content');
         this.stylesEl = document.getElementById('styles');
@@ -78,22 +88,26 @@ export class Router {
             },
         ]
     };
-    async openRoute() {
+    public async openRoute(): Promise<void> {
         if (location.hash === '#/logout') {
-            await Auth.logout();
-            location.href = '#/';
+            const result: boolean = await Auth.logout();
+            if (result) {
+                location.href = '#/';
+                return;
+            }
             return;
         };
-        const newRoute = this.routes.find(item => { return item.route === location.hash });
+        const newRoute: RouteType | undefined = this.routes.find(item => { return item.route === location.hash });
         if (!newRoute) {
             location.href = '#/';
             return;
         };
+        if (!this.contentEl || !this.stylesEl || !this.titleEl || !this.profileEl || !this.profileUserEl) return;
         this.contentEl.innerHTML = await fetch(newRoute.template).then(response => response.text());
         this.stylesEl.setAttribute('href', newRoute.styles);
         this.titleEl.innerText = newRoute.title;
-        const userInfo = Auth.getUserInfo();
-        const accessToken = localStorage.getItem('accessToken');
+        const userInfo: UserInfoType | null = Auth.getUserInfo();
+        const accessToken: string | null = localStorage.getItem('accessToken');
         if (userInfo && accessToken) {
             this.profileEl.style.display = 'flex';
             this.profileUserEl.innerText = userInfo.fullName;
